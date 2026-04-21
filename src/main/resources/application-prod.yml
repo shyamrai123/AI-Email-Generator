@@ -1,0 +1,32 @@
+spring:
+  h2:
+    console:
+      enabled: false
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+  # Uncomment and fill in for production PostgreSQL:
+  # datasource:
+  #   url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:emaildb}
+  #   username: ${DB_USER}
+  #   password: ${DB_PASSWORD}
+  #   driver-class-name: org.postgresql.Driver
+  # jpa:
+  #   database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    com.emailservice: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN

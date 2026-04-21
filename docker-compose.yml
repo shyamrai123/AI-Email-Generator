@@ -1,0 +1,28 @@
+version: '3.9'
+
+services:
+  email-service:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # ── LLM ──────────────────────────────────────────────────────────────────
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      # ── Embeddings ────────────────────────────────────────────────────────────
+      HF_API_KEY: ${HF_API_KEY}
+      # ── Pinecone ──────────────────────────────────────────────────────────────
+      PINECONE_API_KEY: ${PINECONE_API_KEY}
+      PINECONE_INDEX_HOST: ${PINECONE_INDEX_HOST}
+      PINECONE_INDEX_NAME: ${PINECONE_INDEX_NAME:-email-rag-index}
+      PINECONE_ENVIRONMENT: ${PINECONE_ENVIRONMENT:-us-east-1-aws}
+      # ── JWT (must match auth service) ─────────────────────────────────────────
+      JWT_SECRET: ${JWT_SECRET}
+      # ── Spring ────────────────────────────────────────────────────────────────
+      SPRING_PROFILES_ACTIVE: prod
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

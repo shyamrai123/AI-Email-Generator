@@ -1,0 +1,78 @@
+server:
+  port: 8093
+
+spring:
+  application:
+    name: email-generation-service
+
+  datasource:
+    url: jdbc:h2:mem:emaildb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+
+  h2:
+    console:
+      enabled: true
+
+  cache:
+    type: simple
+
+jwt:
+  secretKey: tIPV1T46thqNjLMQaQ20kg8J59VU/qvm5DrYny7eHmk=
+  expirationMs: 3600000  # Token expiration in milliseconds (1 hour)
+  refreshExpirationMs: 86400000  # Refresh token expiration (24 hours)
+
+groq:
+  api:
+    key: ${GROQ_API_KEY}
+  base:
+    url: https://api.groq.com/openai/v1
+  model:  llama-3.3-70b-versatile
+  timeout:
+    seconds: 30
+  retry:
+    max: 2
+
+huggingface:
+  api:
+    key: ${HF_API_KEY}
+  base:
+    url: https://api-inference.huggingface.co/pipeline/feature-extraction
+  model: sentence-transformers/all-MiniLM-L6-v2
+
+pinecone:
+  api:
+    key: ${PINECONE_API_KEY}
+  environment: ${PINECONE_ENVIRONMENT:us-east-1-aws}
+  index:
+    host: ${PINECONE_INDEX_HOST:https://email-generation-service-i5ouwgi.svc.aped-4627-b74a.pinecone.io}
+    name: ${PINECONE_INDEX_NAME:email-generation-service}
+  top:
+    k: 5
+  namespace:
+    clients: clients
+    products: products
+    brand: brand
+    policies: policies
+    emails: emails
+    templates: templates
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.emailservice: DEBUG
+    org.springframework.security: INFO

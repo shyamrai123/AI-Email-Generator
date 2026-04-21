@@ -1,0 +1,14 @@
+# Secrets
+.env
+
+# Build
+target/
+build/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.dbtarget/
+.env

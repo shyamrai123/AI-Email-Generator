@@ -1,0 +1,206 @@
+{
+  "info": {
+    "name": "EduTech — Email Generation Service",
+    "description": "All endpoints.\n\nSetup:\n1. Set {{baseUrl}} = http://localhost:8080\n2. Login via AuthService, copy the JWT\n3. Set {{token}} = that JWT\n\nAuthService JWT payload:\n  sub   = email or phone\n  id    = userId (Long)\n  roles = String[]  e.g. [\"ROLE_ADMIN\"]",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token",   "value": "PASTE_YOUR_JWT_HERE" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Liveness probe",
+          "request": { "method": "GET", "header": [],
+            "url": { "raw": "{{baseUrl}}/api/v1/health", "host": ["{{baseUrl}}"], "path": ["api","v1","health"] }
+          }
+        },
+        {
+          "name": "Groq LLM connectivity",
+          "request": { "method": "GET", "header": [],
+            "url": { "raw": "{{baseUrl}}/api/v1/health/llm", "host": ["{{baseUrl}}"], "path": ["api","v1","health","llm"] }
+          }
+        },
+        {
+          "name": "Full component status",
+          "request": { "method": "GET", "header": [],
+            "url": { "raw": "{{baseUrl}}/api/v1/health/status", "host": ["{{baseUrl}}"], "path": ["api","v1","health","status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Email Generation",
+      "item": [
+        {
+          "name": "Generate — minimal (any role)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw",
+              "raw": "{\n  \"purpose\": \"Follow up with a student about their pending assignment submission\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/emails/generate", "host": ["{{baseUrl}}"], "path": ["api","v1","emails","generate"] }
+          }
+        },
+        {
+          "name": "Generate — full options (ROLE_INSTRUCTOR)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw",
+              "raw": "{\n  \"purpose\": \"Invite students to a live Q&A session for the Python module\",\n  \"recipientContext\": \"Enrolled students in Python Fundamentals\",\n  \"tone\": \"friendly\",\n  \"department\": \"engineering\",\n  \"targetWordCount\": 120,\n  \"additionalInstructions\": \"Include Zoom link placeholder. Mention session is recorded.\",\n  \"namespaces\": [\"emails\", \"templates\"],\n  \"contextVariables\": {\n    \"course\": \"Python Fundamentals\",\n    \"session_date\": \"Saturday 3 PM IST\"\n  }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/emails/generate", "host": ["{{baseUrl}}"], "path": ["api","v1","emails","generate"] }
+          }
+        },
+        {
+          "name": "Generate — ROLE_EMP phone login",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw",
+              "raw": "{\n  \"purpose\": \"Notify team about updated office hours this week\",\n  \"tone\": \"casual\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/emails/generate", "host": ["{{baseUrl}}"], "path": ["api","v1","emails","generate"] }
+          }
+        },
+        {
+          "name": "Generate — no token [expect 401]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"purpose\": \"test\" }" },
+            "url": { "raw": "{{baseUrl}}/api/v1/emails/generate", "host": ["{{baseUrl}}"], "path": ["api","v1","emails","generate"] }
+          }
+        },
+        {
+          "name": "Generate — missing purpose [expect 400]",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": { "raw": "{{baseUrl}}/api/v1/emails/generate", "host": ["{{baseUrl}}"], "path": ["api","v1","emails","generate"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bulk Generation (INSTRUCTOR / ADMIN / ORG)",
+      "item": [
+        {
+          "name": "Bulk generate — 3 emails",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw",
+              "raw": "{\n  \"failFast\": false,\n  \"requests\": [\n    { \"purpose\": \"Welcome new student joining React course\", \"tone\": \"friendly\", \"targetWordCount\": 100 },\n    { \"purpose\": \"Remind students about upcoming module deadline\", \"tone\": \"professional\", \"targetWordCount\": 80 },\n    { \"purpose\": \"Announce new course material uploaded to LMS\", \"tone\": \"informative\", \"targetWordCount\": 90 }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/emails/bulk", "host": ["{{baseUrl}}"], "path": ["api","v1","emails","bulk"] }
+          }
+        },
+        {
+          "name": "Bulk — ROLE_USER [expect 403]",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{ \"requests\": [{ \"purpose\": \"test\" }] }" },
+            "url": { "raw": "{{baseUrl}}/api/v1/emails/bulk", "host": ["{{baseUrl}}"], "path": ["api","v1","emails","bulk"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Email History",
+      "item": [
+        {
+          "name": "My history (paginated)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emails/history?page=0&size=20",
+              "host": ["{{baseUrl}}"], "path": ["api","v1","emails","history"],
+              "query": [{ "key": "page", "value": "0" }, { "key": "size", "value": "20" }]
+            }
+          }
+        },
+        {
+          "name": "Get history by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/emails/history/REPLACE_WITH_LOG_ID",
+              "host": ["{{baseUrl}}"], "path": ["api","v1","emails","history","REPLACE_WITH_LOG_ID"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vector Ingestion (ADMIN / ORG only)",
+      "item": [
+        {
+          "name": "Ingest single document",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw",
+              "raw": "{\n  \"documentId\": \"python-course-syllabus-v2\",\n  \"text\": \"Python Fundamentals Course. Module 1: Variables and Data Types. Module 2: Control Flow. Module 3: Functions. Module 4: OOP. Module 5: File Handling.\",\n  \"namespace\": \"products\",\n  \"metadata\": { \"category\": \"course\", \"version\": \"2\", \"language\": \"Python\" }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/ingestion/document", "host": ["{{baseUrl}}"], "path": ["api","v1","ingestion","document"] }
+          }
+        },
+        {
+          "name": "Ingest batch documents",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"documentId\": \"email-template-welcome\",\n      \"text\": \"Welcome to EduTech! We are thrilled to have you join our learning community.\",\n      \"namespace\": \"templates\",\n      \"metadata\": { \"type\": \"welcome\", \"audience\": \"new_student\" }\n    },\n    {\n      \"documentId\": \"brand-voice-guide\",\n      \"text\": \"EduTech brand voice: Encouraging, expert, clear. Avoid jargon. Always lead with the student benefit.\",\n      \"namespace\": \"brand\",\n      \"metadata\": { \"type\": \"brand_guide\" }\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/v1/ingestion/batch", "host": ["{{baseUrl}}"], "path": ["api","v1","ingestion","batch"] }
+          }
+        },
+        {
+          "name": "Ingest — ROLE_INSTRUCTOR [expect 403]",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{ \"documentId\": \"d\", \"text\": \"t\", \"namespace\": \"emails\" }" },
+            "url": { "raw": "{{baseUrl}}/api/v1/ingestion/document", "host": ["{{baseUrl}}"], "path": ["api","v1","ingestion","document"] }
+          }
+        }
+      ]
+    }
+  ]
+}
